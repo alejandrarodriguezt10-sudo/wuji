@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SocialGuard Pro: Seguridad en Redes Sociales (Purple Theme)</title>
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Share+Tech+Mono&display=swap');
+
+        :root {
+            /* Colores Base Morado */
+            --bg-dark: #18122B; /* Morado/Negro Oscuro */
+            --bg-container: #231955; /* Morado/Azul Oscuro */
+            --color-purple-dark: #37295F; /* Tono intermedio */
+            --color-purple-light: #C2C1D2; /* Lila/Púrpura Claro (Énfasis) */
+            
+            /* Colores Funcionales (conservando Amarillo) */
+            --color-yellow: #FFD700; /* Amarillo Brillante (Pista/Info) */
+            --color-green: #3CB371; /* Verde (Éxito) */
+            --color-red: #DC143C; /* Rojo (Error) */
+            --color-text: #F0EAD6; /* Blanco Hueso */
+
+            /* Degradados y Efectos */
+            --gradient-main: linear-gradient(135deg, var(--bg-container) 0%, #110B24 100%);
+            --gradient-button: linear-gradient(45deg, #6C5B7B, #443B5B); /* Morado medio */
+            --glow-purple: 0 0 15px rgba(194, 193, 210, 0.7); /* Glow Lila */
+            --glow-green: 0 0 15px rgba(60, 179, 113, 0.7);
+            --glow-red: 0 0 15px rgba(220, 20, 60, 0.7);
+            
+            --font-display: 'Orbitron', sans-serif; 
+            --font-mono: 'Share Tech Mono', monospace; 
+        }
+
+        body {
+            background: var(--bg-dark);
+            color: var(--color-text);
+            font-family: var(--font-mono);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+            background-image: radial-gradient(circle at center, rgba(35, 25, 85, 0.5) 0%, transparent 70%); /* Rayos morados */
+        }
+
+        #game-container {
+            text-align: center;
+            border: 2px solid var(--color-purple-light);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: var(--glow-purple);
+            background: var(--gradient-main);
+            width: 90%;
+            max-width: 1000px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        #game-container::before { 
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.03) 1px, transparent 1px, transparent 2px);
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        h1 {
+            font-family: var(--font-display);
+            color: var(--color-yellow);
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.8);
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+        
+        #game-container > p {
+            font-size: 1.1em;
+            color: var(--color-text);
+            margin-bottom: 25px;
+        }
+
+        #menu-selector {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 30px;
+            border-bottom: 1px dashed rgba(194, 193, 210, 0.5);
+            padding-bottom: 15px;
+        }
+
+        #menu-selector button {
+            background: var(--gradient-button);
+            color: var(--bg-dark);
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            font-family: var(--font-display);
+            font-size: 1em;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 8px rgba(0, 0, 0, 0.5);
+        }
+
+        #menu-selector button:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: var(--glow-purple);
+        }
+
+        #menu-selector button.active {
+            background: var(--color-green);
+            color: white;
+            transform: scale(1.08);
+            box-shadow: var(--glow-green);
+            border: 2px solid var(--color-purple-light);
+        }
+
+        .game-section {
+            padding: 30px;
+            border: 1px solid var(--color-purple-dark);
+            border-radius: 10px;
+            margin-top: 20px;
+            min-height: 400px;
+            text-align: left;
+            background-color: rgba(35, 25, 85, 0.3);
+            box-shadow: inset 0 0 15px rgba(0, 0, 0, 0.3), var(--glow-purple);
+            position: relative;
+            z-index: 2;
+        }
+
+        .game-section h2 {
+            font-family: var(--font-display);
+            color: var(--color-purple-light);
+            margin-bottom: 15px;
+            text-align: center;
+            text-shadow: 0 0 8px rgba(194, 193, 210, 0.6);
+            font-size: 1.8em;
+        }
+        .game-section > p {
+            text-align: center;
+            margin-bottom: 25px;
+            font-size: 1.05em;
+            color: var(--color-text);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+        
+        /* --- General Feedback/Buttons --- */
+        .feedback-message {
+            margin-top: 20px;
+            font-size: 1.2em;
+            text-align: center;
+            font-family: var(--font-display);
+            padding: 10px;
+            border-radius: 5px;
+        }
+        .feedback-message.success { color: var(--color-green); text-shadow: var(--glow-green); }
+        .feedback-message.error { color: var(--color-red); text-shadow: var(--glow-red); }
+        .feedback-message.info { color: var(--color-yellow); text-shadow: 0 0 8px rgba(255, 215, 0, 0.7); }
+
+        .game-button {
+            padding: 12px 25px;
+            margin: 10px 10px;
+            font-weight: bold;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: var(--font-display);
+            font-size: 1.1em;
+            transition: all 0.3s ease;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+            box-shadow: 0 0 8px rgba(0,0,0,0.5);
+            background: var(--gradient-button);
+            color: white;
+        }
+        .game-button:hover {
+            transform: scale(1.02);
+            box-shadow: var(--glow-purple);
+        }
+        .game-button.restart {
+            background: linear-gradient(45deg, var(--color-red), #ff668a);
+            box-shadow: var(--glow-red);
+        }
+        .game-button.restart:hover {
+             box-shadow: var(--glow-red), 0 0 20px var(--color-red);
+        }
+
+        /* --- 1. Etiqueta Digital --- */
+        #etiqueta-post {
+            background-color: #110C29; /* Morado muy oscuro */
+            padding: 20px;
+            border: 1px solid var(--color-purple-light);
+            border-radius: 10px;
+            margin-bottom: 20px;
+            min-height: 150px;
+        }
+
+        #post-author {
+            color: var(--color-purple-light);
+            font-weight: bold;
+            margin-bottom: 10px;
+            border-bottom: 1px dashed rgba(194, 193, 210, 0.5);
+            padding-bottom: 5px;
+            font-family: var(--font-display);
+        }
+
+        #post-content {
+            font-size: 1.1em;
+            line-height: 1.6;
+            color: var(--color-text);
+        }
+
+        #etiqueta-actions {
+            text-align: center;
+        }
+
+        #btn-correct {
+            background: linear-gradient(45deg, var(--color-green), #68C794);
+            box-shadow: var(--glow-green);
+        }
+        #btn-inapropiado {
+            background: linear-gradient(45deg, var(--color-red), #FF668A);
+            box-shadow: var(--glow-red);
+        }
+        
+        /* --- 2. Trivia de Privacidad --- */
+        #trivia-question-area {
+            background-color: #110C29;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 25px;
+            border: 1px solid var(--color-purple-light);
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.5);
+            text-align: center;
+        }
+
+        #trivia-question-text {
+            color: var(--color-yellow);
+            font-size: 1.3em;
+            margin-bottom: 20px;
+        }
+
+        #trivia-options-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+        }
+        
+        #trivia-options-container button {
+            flex-grow: 1;
+            min-width: 40%;
+            max-width: 45%;
+            padding: 12px;
+            font-family: var(--font-mono);
+            font-size: 1.0em;
+            border: 1px solid var(--color-purple-light);
+            background-color: var(--color-purple-dark);
+            color: white;
+            transition: all 0.2s;
+        }
+        #trivia-options-container button:hover {
+            background-color: #4C3C78;
+        }
+        #trivia-options-container button.correct-feedback {
+            background-color: var(--color-green);
+            border-color: var(--color-green);
+            box-shadow: var(--glow-green);
+            pointer-events: none;
+        }
+        #trivia-options-container button.incorrect-feedback {
+            background-color: var(--color-red);
+            border-color: var(--color-red);
+            pointer-events: none;
+        }
+
+        /* --- 3. Post Educativo --- */
+        #post-generator-interface {
+            display: flex;
+            gap: 20px;
+        }
+
+        #post-editor {
+            flex: 1;
+            padding-right: 20px;
+            border-right: 1px dashed rgba(194, 193, 210, 0.5);
+        }
+        #post-preview {
+            flex: 1;
+            padding-left: 20px;
+            border: 1px solid var(--color-yellow);
+            border-radius: 10px;
+            background-color: #110C29;
+            box-shadow: 0 0 10px rgba(255, 215, 0, 0.7);
+        }
+
+        .editor-group label {
+            display: block;
+            margin-top: 15px;
+            color: var(--color-yellow);
+            font-weight: bold;
+        }
+        .editor-group input, .editor-group textarea, .editor-group select {
+            width: 95%;
+            padding: 10px;
+            margin-top: 5px;
+            border-radius: 5px;
+            border: 1px solid var(--color-purple-light);
+            background-color: var(--bg-dark);
+            color: var(--color-green);
+            font-family: var(--font-mono);
+            font-size: 1em;
+        }
+        .editor-group textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+        
+        /* Estilo de Previsualización de Red Social */
+        .social-post-card {
+            padding: 15px;
+        }
+        .preview-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+            font-family: var(--font-display);
+            color: var(--color-text);
+        }
+        .preview-avatar {
+            width: 40px;
+            height: 40px;
+            background-color: var(--color-purple-dark);
+            border-radius: 50%;
+            margin-right: 10px;
+            line-height: 40px;
+            text-align: center;
+            font-size: 1.2em;
+        }
+        .preview-user {
+            font-weight: bold;
+            color: var(--color-purple-light);
+        }
+        .preview-text {
+            white-space: pre-wrap;
+            margin-bottom: 10px;
+            color: var(--color-text);
+        }
+        .preview-image {
+            width: 100%;
+            height: 150px;
+            background-color: #333;
+            text-align: center;
+            line-height: 150px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            border: 1px solid var(--color-yellow);
+            color: var(--color-yellow);
+        }
+        .preview-stats {
+            display: flex;
+            justify-content: space-around;
+            border-top: 1px dashed rgba(194, 193, 210, 0.5);
+            padding-top: 10px;
+            font-size: 0.9em;
+            color: var(--color-yellow);
+        }
+
+        #post-score {
+            margin-top: 20px;
+            font-size: 1.5em;
+            color: var(--color-green);
+        }
+
+    </style>
+</head>
+<body>
+
+<div id="game-container">
+    <h1>SOCIALGUARD PRO: HABILIDADES EN RED</h1>
+    <p>📱 Navega las redes sociales con inteligencia, seguridad y un impacto positivo.</p>
+    
+    <div id="menu-selector">
+        <button id="btn-etiqueta" class="active" onclick="showGame('etiqueta')">1. ETIQUETA DIGITAL</button>
+        <button id="btn-trivia" onclick="showGame('trivia')">2. TRIVIA DE PRIVACIDAD</button>
+        <button id="btn-post" onclick="showGame('post')">3. POST EDUCATIVO</button>
+    </div>
+
+    <div id="etiqueta-section" class="game-section">
+        <h2>Juego de Etiqueta Digital: ¿Correcto o Inapropiado?</h2>
+        <p>Analiza el siguiente post de red social y decide si es un ejemplo de buen comportamiento o si rompe la "netiqueta".</p>
+
+        <div id="etiqueta-post">
+            <div id="post-author">@CyberAprendiz 💬</div>
+            <div id="post-content">Cargando escenario...</div>
+        </div>
+
+        <div id="etiqueta-actions">
+            <button id="btn-correct" class="game-button" onclick="checkEtiquetaGuess('Correcto')">✅ Es Correcto</button>
+            <button id="btn-inapropiado" class="game-button" onclick="checkEtiquetaGuess('Inapropiado')">❌ Es Inapropiado</button>
+        </div>
+        
+        <div id="etiqueta-feedback" class="feedback-message"></div>
+        <div style="text-align: center;">
+             <button id="etiqueta-next-btn" class="game-button hidden" onclick="loadNextEtiquetaPost()">SIGUIENTE POST ➡️</button>
+             <button id="etiqueta-start-btn" class="game-button restart" onclick="initEtiquetaGame()">REINICIAR JUEGO</button>
+        </div>
+    </div>
+
+    <div id="trivia-section" class="game-section hidden">
+        <h2>Trivia de Seguridad y Privacidad</h2>
+        <p>Pon a prueba tu conocimiento sobre cómo proteger tu información y tu identidad en línea.</p>
+        
+        <div id="trivia-question-area">
+            <p id="trivia-question-text">Presiona iniciar para cargar la trivia...</p>
+            <div id="trivia-options-container">
+                </div>
+        </div>
+        <div style="text-align: center;">
+            <button id="trivia-next-btn" class="game-button hidden" onclick="loadNextTriviaQuestion()">SIGUIENTE PREGUNTA ➡️</button>
+            <button id="trivia-start-btn" class="game-button" onclick="loadNextTriviaQuestion()">INICIAR TRIVIA</button>
+        </div>
+        <div id="trivia-feedback" class="feedback-message"></div>
+    </div>
+
+    <div id="post-section" class="game-section hidden">
+        <h2>Competencia de "Mejores Posts Educativos"</h2>
+        <p>Crea un post simulado sobre TIC usando un buen mensaje, un gancho de impacto y manteniendo la seguridad.</p>
+
+        <div id="post-generator-interface">
+            <div id="post-editor">
+                <div class="editor-group">
+                    <label for="post-tipo">Tipo de Contenido:</label>
+                    <select id="post-tipo" onchange="updatePostPreview()">
+                        <option value="Tip Rápido">Tip Rápido (15% impacto)</option>
+                        <option value="Infografía">Infografía (30% impacto)</option>
+                        <option value="Pregunta Abierta">Pregunta Abierta (10% impacto)</option>
+                    </select>
+                </div>
+                <div class="editor-group">
+                    <label for="post-hook">Gancho (Hook) - Título/Frase de Impacto (Máx. 50 carácteres):</label>
+                    <input type="text" id="post-hook" maxlength="50" oninput="updatePostPreview()" placeholder="¡Alerta! ¿Sabías esto de tu Wi-Fi?">
+                </div>
+                <div class="editor-group">
+                    <label for="post-mensaje">Mensaje Educativo Principal (Cuerpo):</label>
+                    <textarea id="post-mensaje" oninput="updatePostPreview()" placeholder="Explica de forma clara tu tema de TIC aquí."></textarea>
+                </div>
+                <div class="editor-group">
+                    <label for="post-hashtag">Hashtags y Etiquetas (#):</label>
+                    <input type="number" id="post-hashtag" min="1" max="10" value="3" oninput="updatePostPreview()" placeholder="Número de hashtags (1-10)">
+                    <small style="color:var(--color-text);">Recomendado: 3-5 (demasiados son penalizados)</small>
+                </div>
+
+                <button class="game-button" style="margin-top: 20px;" onclick="calculatePostScore()">EVALUAR POST 🏆</button>
+            </div>
+            
+            <div id="post-preview">
+                <h3>PREVISUALIZACIÓN:</h3>
+                <div class="social-post-card">
+                    <div class="preview-header">
+                        <div class="preview-avatar">SG</div>
+                        <span class="preview-user">@SocialGuardPro</span>
+                    </div>
+                    <div class="preview-image" id="preview-image-content">Tipo: Tip Rápido</div>
+                    <div class="preview-text" id="preview-text-content">Cuerpo del mensaje</div>
+                    <div class="preview-stats">
+                        <span>Likes: 100</span>
+                        <span>Comentarios: 15</span>
+                        <span>Compartidos: 5</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div id="post-score" class="feedback-message">Puntuación: 0%</div>
+    </div>
+</div>
+
+<script>
+    // --- Configuración Global ---
+    const GAMES = ['etiqueta', 'trivia', 'post'];
+
+    function setFeedback(element, message, type) {
+        element.textContent = message;
+        element.className = 'feedback-message';
+        element.classList.add(type);
+    }
+    
+    function showGame(game) {
+        GAMES.forEach(g => {
+            document.getElementById(`${g}-section`).classList.add('hidden');
+            document.getElementById(`btn-${g}`).classList.remove('active');
+        });
+        document.getElementById(`${game}-section`).classList.remove('hidden');
+        document.getElementById(`btn-${game}`).classList.add('active');
+
+        if (game === 'etiqueta') initEtiquetaGame();
+        if (game === 'trivia') initTriviaGame();
+        if (game === 'post') updatePostPreview();
+    }
+    
+    // --- 1. ETIQUETA DIGITAL ---
+
+    const ETIQUETA_POSTS = [
+        {
+            content: "¡Al fin de vacaciones! 🏖️ Les comparto una foto de mi pasaporte y boletos de avión para que vean a dónde voy. ¡Qué emoción!",
+            correct: "Inapropiado",
+            reason: "❌ ¡INAPROPIADO! Compartir fotos de documentos de identidad, pasajes o información de ubicación en tiempo real es un **riesgo de seguridad y privacidad** (vishing, robo de identidad).",
+            score: -1
+        },
+        {
+            content: "Hola a todos. Si tienen un momento, revisen mi nuevo artículo sobre la 'Sostenibilidad en el Uso de TIC'. ¡Link en la bio!",
+            correct: "Correcto",
+            reason: "✅ ¡CORRECTO! Publicar contenido educativo y de valor, sin spam ni información privada, es una excelente práctica de **etiqueta digital**.",
+            score: 1
+        },
+        {
+            content: "🚨 Oigan, NO confíen en el equipo de @EmpresaX. Su servicio es pésimo y su líder es un incompetente. ¡Qué mala experiencia!",
+            correct: "Inapropiado",
+            reason: "❌ ¡INAPROPIADO! Publicar comentarios agresivos, despectivos (flaming) o hacer ataques personales (cyberbullying) no es una forma constructiva de expresar una queja.",
+            score: -1
+        },
+        {
+            content: "⚠️ Tip de seguridad: Recuerden usar autenticación de dos factores (2FA) en TODAS sus cuentas importantes. ¡No sean víctimas de hackers!",
+            correct: "Correcto",
+            reason: "✅ ¡CORRECTO! Usar las redes para **difundir consejos de seguridad** y concientización es un uso responsable y positivo de la plataforma.",
+            score: 1
+        }
+    ];
+
+    let etiquetaPostsShuffled;
+    let currentEtiquetaIndex = 0;
+    let etiquetaScore = 0;
+
+    const etiquetaPostContent = document.getElementById('post-content');
+    const etiquetaFeedback = document.getElementById('etiqueta-feedback');
+    const etiquetaNextBtn = document.getElementById('etiqueta-next-btn');
+
+    function initEtiquetaGame() {
+        etiquetaPostsShuffled = ETIQUETA_POSTS.sort(() => Math.random() - 0.5);
+        currentEtiquetaIndex = 0;
+        etiquetaScore = 0;
+        document.getElementById('etiqueta-start-btn').classList.add('hidden');
+        loadNextEtiquetaPost();
+    }
+
+    function loadNextEtiquetaPost() {
+        document.querySelectorAll('#etiqueta-actions button').forEach(btn => btn.disabled = false);
+        etiquetaNextBtn.classList.add('hidden');
+        etiquetaFeedback.textContent = `Puntuación: ${etiquetaScore}.`;
+        etiquetaFeedback.classList.remove('success', 'error', 'info');
+        
+        if (currentEtiquetaIndex >= etiquetaPostsShuffled.length) {
+            etiquetaPostContent.textContent = `¡JUEGO TERMINADO! Puntuación final: ${etiquetaScore} de ${etiquetaPostsShuffled.length}.`;
+            setFeedback(etiquetaFeedback, `🎉 ¡Master de la Etiqueta Digital! Puntuación Total: ${etiquetaScore}`, 'success');
+            document.getElementById('etiqueta-start-btn').classList.remove('hidden');
+            return;
+        }
+
+        const post = etiquetaPostsShuffled[currentEtiquetaIndex];
+        etiquetaPostContent.innerHTML = `<p>${post.content}</p>`;
+        setFeedback(etiquetaFeedback, `Puntuación actual: ${etiquetaScore}.`, 'info');
+    }
+
+    function checkEtiquetaGuess(guess) {
+        const post = etiquetaPostsShuffled[currentEtiquetaIndex];
+        document.querySelectorAll('#etiqueta-actions button').forEach(btn => btn.disabled = true);
+        etiquetaNextBtn.classList.remove('hidden');
+
+        if (guess === post.correct) {
+            etiquetaScore += post.score;
+            setFeedback(etiquetaFeedback, `✅ ¡ACIERTO! ${post.reason}`, 'success');
+        } else {
+            etiquetaScore += (post.score * -1); // penalizar doble por error
+            setFeedback(etiquetaFeedback, `❌ ¡ERROR! ${post.reason}`, 'error');
+        }
+        
+        currentEtiquetaIndex++;
+    }
+
+
+    // --- 2. TRIVIA DE PRIVACIDAD ---
+    const TRIVIA_QUESTIONS = [
+        { q: "¿Qué información personal es más peligrosa compartir en un post público?", options: ["Foto de tu mascota", "Tu ubicación en tiempo real (Geolocalización)", "Un meme divertido", "Tu opinión sobre un libro"], a: "Tu ubicación en tiempo real (Geolocalización)" },
+        { q: "¿Cuál es la principal razón para configurar tus perfiles como 'Privados'?", options: ["Para que nadie te siga", "Para reducir el riesgo de ciberacoso y robo de datos", "Para ahorrar batería en el móvil", "Para que solo te vean influencers"], a: "Para reducir el riesgo de ciberacoso y robo de datos" },
+        { q: "¿Qué debe incluir una contraseña 'fuerte' y segura?", options: ["Solo tu nombre y fecha de nacimiento", "Solo números consecutivos", "Una mezcla de mayúsculas, minúsculas, números y símbolos", "Una palabra fácil de recordar"], a: "Una mezcla de mayúsculas, minúsculas, números y símbolos" },
+        { q: "Si recibes un mensaje de un amigo pidiéndote dinero urgente, ¿qué debes hacer primero?", options: ["Transferirle el dinero de inmediato", "Publicarlo en tu muro", "Llamarlo o enviarle un mensaje por otra vía para verificar su identidad", "Ignorar el mensaje"], a: "Llamarlo o enviarle un mensaje por otra vía para verificar su identidad" }
+    ];
+
+    let currentTriviaIndex = 0;
+    let triviaScore = 0;
+    let triviaQuestionsShuffled;
+
+    const triviaQText = document.getElementById('trivia-question-text');
+    const triviaOptionsContainer = document.getElementById('trivia-options-container');
+    const triviaFeedback = document.getElementById('trivia-feedback');
+    const triviaNextBtn = document.getElementById('trivia-next-btn');
+    const triviaStartBtn = document.getElementById('trivia-start-btn');
+
+    function initTriviaGame() {
+        triviaQuestionsShuffled = TRIVIA_QUESTIONS.sort(() => Math.random() - 0.5);
+        currentTriviaIndex = 0;
+        triviaScore = 0;
+        triviaStartBtn.classList.remove('hidden');
+        triviaNextBtn.classList.add('hidden');
+        setFeedback(triviaFeedback, 'Presiona INICIAR TRIVIA para comenzar.', 'info');
+        triviaOptionsContainer.innerHTML = '';
+        triviaQText.textContent = 'Presiona iniciar para cargar la trivia...';
+    }
+
+    function loadNextTriviaQuestion() {
+        triviaStartBtn.classList.add('hidden');
+        triviaNextBtn.classList.add('hidden');
+        triviaFeedback.textContent = '';
+        triviaOptionsContainer.innerHTML = '';
+
+        if (currentTriviaIndex >= triviaQuestionsShuffled.length) {
+            triviaQText.textContent = `¡TRIVIA TERMINADA! Puntuación final: ${triviaScore} de ${triviaQuestionsShuffled.length} correctas.`;
+            setFeedback(triviaFeedback, "🎉 ¡Felicidades, Experto en Privacidad!", 'success');
+            triviaNextBtn.classList.remove('hidden');
+            triviaNextBtn.textContent = 'REINICIAR TRIVIA';
+            triviaNextBtn.onclick = initTriviaGame;
+            return;
+        }
+
+        const q = triviaQuestionsShuffled[currentTriviaIndex];
+        triviaQText.textContent = `${currentTriviaIndex + 1}. ${q.q}`;
+
+        q.options.sort(() => Math.random() - 0.5).forEach(option => {
+            const btn = document.createElement('button');
+            btn.textContent = option;
+            btn.onclick = () => checkTriviaAnswer(btn, option, q.a);
+            triviaOptionsContainer.appendChild(btn);
+        });
+    }
+
+    function checkTriviaAnswer(button, selectedOption, correctAnswer) {
+        document.querySelectorAll('#trivia-options-container button').forEach(btn => btn.disabled = true);
+
+        if (selectedOption === correctAnswer) {
+            button.classList.add('correct-feedback');
+            triviaScore++;
+            setFeedback(triviaFeedback, `✅ ¡CORRECTO! Puntuación: ${triviaScore}.`, 'success');
+        } else {
+            button.classList.add('incorrect-feedback');
+            document.querySelectorAll('#trivia-options-container button').forEach(btn => {
+                if (btn.textContent === correctAnswer) {
+                    btn.classList.add('correct-feedback');
+                }
+            });
+            setFeedback(triviaFeedback, `❌ INCORRECTO. La respuesta correcta era: ${correctAnswer}.`, 'error');
+        }
+
+        currentTriviaIndex++;
+        triviaNextBtn.classList.remove('hidden');
+        triviaNextBtn.textContent = 'SIGUIENTE PREGUNTA ➡️';
+        triviaNextBtn.onclick = loadNextTriviaQuestion;
+    }
+
+    // --- 3. POST EDUCATIVO ---
+
+    const postHook = document.getElementById('post-hook');
+    const postMensaje = document.getElementById('post-mensaje');
+    const postHashtag = document.getElementById('post-hashtag');
+    const postTipo = document.getElementById('post-tipo');
+    const previewImageContent = document.getElementById('preview-image-content');
+    const previewTextContent = document.getElementById('preview-text-content');
+    const postScoreDisplay = document.getElementById('post-score');
+
+    function updatePostPreview() {
+        // Actualizar imagen/tipo
+        previewImageContent.textContent = `Tipo: ${postTipo.value}`;
+        
+        // Actualizar texto y añadir gancho
+        let previewText = `⚠️ ${postHook.value || 'Gancho de Impacto'}\n\n`;
+        previewText += postMensaje.value;
+
+        // Añadir hashtags simulados
+        const numHashtags = parseInt(postHashtag.value) || 0;
+        if (numHashtags > 0) {
+            const hashTagsSimulados = ['#SeguridadTIC', '#EducacionDigital', '#Netiqueta', '#Tecnologia'].slice(0, Math.min(numHashtags, 4)).join(' ');
+            previewText += `\n\n${hashTagsSimulados} ... [${numHashtags - (Math.min(numHashtags, 4))} más]`;
+        }
+
+        previewTextContent.textContent = previewText;
+    }
+
+    function calculatePostScore() {
+        let score = 0;
+        let feedbackDetails = [];
+
+        // 1. Criterio de Seguridad (Mínimo 50% de la puntuación)
+        const mensaje = postMensaje.value.toLowerCase();
+        
+        let seguridad = 0;
+        if (mensaje.includes('privacidad') || mensaje.includes('seguridad') || mensaje.includes('2fa') || mensaje.includes('contraseña')) {
+            seguridad = 30;
+            feedbackDetails.push("✅ Seguridad: El mensaje incluye términos clave de seguridad (+30 pts)");
+        } else {
+            feedbackDetails.push("⚠️ Seguridad: Falta incluir consejos de seguridad clave. (0 pts)");
+        }
+        
+        if (postMensaje.value.length > 50 && postMensaje.value.length < 300) {
+            seguridad += 20; // Recompensa por contenido sustancial pero conciso
+            feedbackDetails.push("✅ Claridad: Mensaje bien estructurado y conciso. (+20 pts)");
+        } else {
+             feedbackDetails.push("❌ Claridad: El mensaje es muy corto o muy largo. (0 pts)");
+        }
+        
+        // 2. Criterio de Impacto y Gancho (Máximo 35% de la puntuación)
+        let impacto = 0;
+        
+        // Impacto por Tipo de Contenido
+        const tipoImpacto = { "Tip Rápido": 15, "Infografía": 30, "Pregunta Abierta": 10 };
+        impacto += tipoImpacto[postTipo.value] || 0;
+        feedbackDetails.push(`📈 Impacto (Tipo): ${postTipo.value} (${tipoImpacto[postTipo.value]} pts)`);
+
+        // Impacto por Gancho (Hook)
+        if (postHook.value.length >= 10 && postHook.value.length <= 40) {
+            impacto += 5;
+            feedbackDetails.push("🎣 Gancho: Título de longitud óptima. (+5 pts)");
+        } else {
+            feedbackDetails.push("🎣 Gancho: Título muy corto o muy largo. (0 pts)");
+        }
+
+        // 3. Criterio de Etiqueta (Hashtags) (Máximo 15% de la puntuación)
+        let etiqueta = 0;
+        const numHashtags = parseInt(postHashtag.value) || 0;
+        
+        if (numHashtags >= 3 && numHashtags <= 5) {
+            etiqueta = 15;
+            feedbackDetails.push("🏷️ Hashtags: Uso responsable (3-5). (+15 pts)");
+        } else if (numHashtags > 5 && numHashtags <= 10) {
+            etiqueta = 5; // Penalización por saturación
+            feedbackDetails.push("🏷️ Hashtags: Uso excesivo (penalización). (+5 pts)");
+        } else {
+            feedbackDetails.push("🏷️ Hashtags: Uso ineficiente (0-2 o >10). (0 pts)");
+        }
+
+
+        score = seguridad + impacto + etiqueta;
+        
+        // Mostrar resultado
+        postScoreDisplay.innerHTML = `
+            Puntuación Final: **${score} / 100**
+            <div style="font-size: 0.8em; margin-top: 10px; text-align: left; padding: 10px; border: 1px dashed var(--color-yellow); border-radius: 5px;">
+                <p style="color:var(--color-yellow); font-family: var(--font-display);">ANÁLISIS DE IMPACTO:</p>
+                ${feedbackDetails.join('<br>')}
+                <p style="color:var(--color-purple-light); font-family: var(--font-display); margin-top:10px;">META: 80+ pts para un post de impacto.</p>
+            </div>
+        `;
+        setFeedback(postScoreDisplay, '', 'info'); 
+        postScoreDisplay.classList.remove('info');
+        if (score >= 80) {
+            postScoreDisplay.classList.add('success');
+        } else if (score >= 50) {
+            postScoreDisplay.classList.add('info');
+        } else {
+            postScoreDisplay.classList.add('error');
+        }
+    }
+
+
+    // --- Inicialización ---
+    document.addEventListener('DOMContentLoaded', () => {
+        initEtiquetaGame();
+        initTriviaGame(); 
+        updatePostPreview();
+
+        if (document.getElementById('btn-etiqueta')) {
+            showGame('etiqueta');
+        }
+    });
+
+</script>
+
+</body>
+</html>
